@@ -1,0 +1,45 @@
+[
+  {
+    $bucket: {
+      groupBy: "$trip_distance",
+      boundaries: [0, 2, 5, 10, 20, 100],
+      default: "100+",
+      output: {
+        total_trips: {
+          $sum: 1
+        },
+        average_fare: {
+          $avg: "$fare_amount"
+        },
+        average_total_amount: {
+          $avg: "$total_amount"
+        },
+        total_revenue: {
+          $sum: "$total_amount"
+        },
+        average_distance: {
+          $avg: "$trip_distance"
+        }
+      }
+    }
+  },
+  {
+    $project: {
+      _id: 0,
+      distance_category: "$_id",
+      total_trips: 1,
+      average_distance: {
+        $round: ["$average_distance", 2]
+      },
+      average_fare: {
+        $round: ["$average_fare", 2]
+      },
+      average_total_amount: {
+        $round: ["$average_total_amount", 2]
+      },
+      total_revenue: {
+        $round: ["$total_revenue", 2]
+      }
+    }
+  }
+]

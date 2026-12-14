@@ -1,0 +1,33 @@
+[
+  {
+    $match: {
+      trip_distance: { $gt: 0 },
+      trip_duration_minutes: { $gt: 0 }
+    }
+  },
+  {
+    $bucket: {
+      groupBy: "$trip_distance",
+      boundaries: [0, 2, 5, 10, 20, 100],
+      default: "100+",
+      output: {
+        total_trips: { $sum: 1 },
+        average_distance: { $avg: "$trip_distance" },
+        average_duration: { $avg: "$trip_duration_minutes" },
+        minimum_duration: { $min: "$trip_duration_minutes" },
+        maximum_duration: { $max: "$trip_duration_minutes" }
+      }
+    }
+  },
+  {
+    $project: {
+      _id: 0,
+      distance_category: "$_id",
+      total_trips: 1,
+      average_distance: { $round: ["$average_distance", 2] },
+      average_duration: { $round: ["$average_duration", 2] },
+      minimum_duration: { $round: ["$minimum_duration", 2] },
+      maximum_duration: { $round: ["$maximum_duration", 2] }
+    }
+  }
+]

@@ -1,0 +1,51 @@
+[
+  {
+    $match: {
+      DOLocationID: {
+        $exists: true,
+        $ne: null
+      }
+    }
+  },
+  {
+    $group: {
+      _id: "$DOLocationID",
+      total_dropoffs: {
+        $sum: 1
+      }
+    }
+  },
+  {
+    $sort: {
+      total_dropoffs: -1
+    }
+  },
+  {
+    $limit: 10
+  },
+  {
+    $lookup: {
+      from: "taxi_zone_lookup",
+      localField: "_id",
+      foreignField: "LocationID",
+      as: "dropoff_zone"
+    }
+  },
+  {
+    $unwind: "$dropoff_zone"
+  },
+  {
+    $project: {
+      _id: 0,
+      location_id: "$_id",
+      borough: "$dropoff_zone.Borough",
+      zone: "$dropoff_zone.Zone",
+      total_dropoffs: 1
+    }
+  },
+  {
+    $sort: {
+      total_dropoffs: -1
+    }
+  }
+]

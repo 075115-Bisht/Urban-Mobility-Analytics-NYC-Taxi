@@ -1,0 +1,50 @@
+[
+  {
+    $group: {
+      _id: {
+        month: {
+          $month: "$tpep_pickup_datetime"
+        }
+      },
+      total_trips: {
+        $sum: 1
+      },
+      total_revenue: {
+        $sum: "$total_amount"
+      },
+      average_revenue: {
+        $avg: "$total_amount"
+      },
+      average_fare: {
+        $avg: "$fare_amount"
+      },
+      average_tip: {
+        $avg: "$tip_amount"
+      }
+    }
+  },
+  {
+    $sort: {
+      "_id.month": 1
+    }
+  },
+  {
+    $project: {
+      _id: 0,
+      month: "$_id.month",
+      total_trips: 1,
+      total_revenue: {
+        $round: ["$total_revenue", 2]
+      },
+      average_revenue: {
+        $round: ["$average_revenue", 2]
+      },
+      average_fare: {
+        $round: ["$average_fare", 2]
+      },
+      average_tip: {
+        $round: ["$average_tip", 2]
+      }
+    }
+  }
+]

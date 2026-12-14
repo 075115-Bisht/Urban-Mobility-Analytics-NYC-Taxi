@@ -1,0 +1,82 @@
+[
+  {
+    $match: {
+      PULocationID: {
+        $exists: true,
+        $ne: null
+      },
+      DOLocationID: {
+        $exists: true,
+        $ne: null
+      }
+    }
+  },
+  {
+    $group: {
+      _id: {
+        pickup: "$PULocationID",
+        dropoff: "$DOLocationID"
+      },
+      total_trips: {
+        $sum: 1
+      },
+      average_distance: {
+        $avg: "$trip_distance"
+      },
+      average_fare: {
+        $avg: "$fare_amount"
+      }
+    }
+  },
+  {
+    $sort: {
+      total_trips: -1
+    }
+  },
+  {
+    $limit: 10
+  },
+  {
+    $lookup: {
+      from: "taxi_zone_lookup",
+      localField: "_id.pickup",
+      foreignField: "LocationID",
+      as: "pickup_zone"
+    }
+  },
+  {
+    $lookup: {
+      from: "taxi_zone_lookup",
+      localField: "_id.dropoff",
+      foreignField: "LocationID",
+      as: "dropoff_zone"
+    }
+  },
+  {
+    $unwind: "$pickup_zone"
+  },
+  {
+    $unwind: "$dropoff_zone"
+  },
+  {
+    $project: {
+      _id: 0,
+      pickup_zone: "$pickup_zone.Zone",
+      pickup_borough: "$pickup_zone.Borough",
+      dropoff_zone: "$dropoff_zone.Zone",
+      dropoff_borough: "$dropoff_zone.Borough",
+      total_trips: 1,
+      average_distance: {
+        $round: ["$average_distance", 2]
+      },
+      average_fare: {
+        $round: ["$average_fare", 2]
+      }
+    }
+  },
+  {
+    $sort: {
+      total_trips: -1
+    }
+  }
+]

@@ -1,0 +1,44 @@
+[
+  {
+    $set: {
+      day_number: {
+        $dayOfWeek: "$tpep_pickup_datetime"
+      }
+    }
+  },
+  {
+    $group: {
+      _id: {
+        $cond: [
+          {
+            $in: ["$day_number", [1, 7]]
+          },
+          "Weekend",
+          "Weekday"
+        ]
+      },
+      total_trips: {
+        $sum: 1
+      },
+      average_fare: {
+        $avg: "$fare_amount"
+      },
+      average_distance: {
+        $avg: "$trip_distance"
+      }
+    }
+  },
+  {
+    $project: {
+      _id: 0,
+      day_type: "$_id",
+      total_trips: 1,
+      average_fare: {
+        $round: ["$average_fare", 2]
+      },
+      average_distance: {
+        $round: ["$average_distance", 2]
+      }
+    }
+  }
+]

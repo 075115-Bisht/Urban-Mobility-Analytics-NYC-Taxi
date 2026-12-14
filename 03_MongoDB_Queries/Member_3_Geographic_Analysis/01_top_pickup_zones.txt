@@ -1,0 +1,51 @@
+[
+  {
+    $match: {
+      PULocationID: {
+        $exists: true,
+        $ne: null
+      }
+    }
+  },
+  {
+    $group: {
+      _id: "$PULocationID",
+      total_pickups: {
+        $sum: 1
+      }
+    }
+  },
+  {
+    $sort: {
+      total_pickups: -1
+    }
+  },
+  {
+    $limit: 10
+  },
+  {
+    $lookup: {
+      from: "taxi_zone_lookup",
+      localField: "_id",
+      foreignField: "LocationID",
+      as: "pickup_zone"
+    }
+  },
+  {
+    $unwind: "$pickup_zone"
+  },
+  {
+    $project: {
+      _id: 0,
+      location_id: "$_id",
+      borough: "$pickup_zone.Borough",
+      zone: "$pickup_zone.Zone",
+      total_pickups: 1
+    }
+  },
+  {
+    $sort: {
+      total_pickups: -1
+    }
+  }
+]
